@@ -1,4 +1,3 @@
-import React from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import Login from "./features/auths/pages/login.jsx";
 import Register from "./features/auths/pages/register.jsx";

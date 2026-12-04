@@ -1,14 +1,14 @@
 import { useContext, useState } from "react";
-import { AuthContext } from "../context/auth.context.jsx";
+import { AuthContext } from "../context/auth.context.value.js";
 import { login, register, logout } from "../servises/auth.api.jsx";
 
-export const useauth = () => {
+export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
-    throw new Error("useauth must be used within an Authprovider");
+    throw new Error("useAuth must be used within an Authprovider");
   }
 
-  const { user, setUser, loading, setLoading, authError, setAuthError } = context;
+  const { user, setUser, loading } = context;
   const [actionLoading, setActionLoading] = useState(false);
   const [error, setError] = useState(null);
 

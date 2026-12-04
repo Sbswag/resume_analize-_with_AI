@@ -1,10 +1,10 @@
-import { useContext, useState } from "react";
+import { useCallback, useContext, useState } from "react";
 import {
   uploadreport,
   getreportById as fetchReportApi,
   getAllReports as fetchAllReportsApi,
 } from "../services/interview.api";
-import { InterviewContext } from "../inteview.context";
+import { InterviewContext } from "../interview.context.value";
 
 export const useInterview = () => {
   const context = useContext(InterviewContext);
@@ -23,7 +23,7 @@ export const useInterview = () => {
 
   const [error, setError] = useState(null);
 
-  const generateReport = async ({ resumeFile, jobDescription, selfDescription }) => {
+  const generateReport = useCallback(async ({ resumeFile, jobDescription, selfDescription }) => {
     setLoading(true);
     setError(null);
     try {
@@ -45,9 +45,9 @@ export const useInterview = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [setLoading, setReport]);
 
-  const getReportById = async (interviewId) => {
+  const getReportById = useCallback(async (interviewId) => {
     setLoading(true);
     setError(null);
     try {
@@ -64,9 +64,9 @@ export const useInterview = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [setLoading, setReport]);
 
-  const getReports = async () => {
+  const getReports = useCallback(async () => {
     setLoading(true);
     try {
       const response = await fetchAllReportsApi();
@@ -80,7 +80,7 @@ export const useInterview = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [setLoading, setReports]);
 
   return {
     report,

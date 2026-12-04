@@ -18,7 +18,7 @@ export async function register({ username, email, password }) {
   } catch (err) {
     const message = err.response?.data?.message || err.message || "Registration failed";
     console.error("Register API error:", message);
-    throw new Error(message);
+    throw new Error(message, { cause: err });
   }
 }
 
@@ -29,7 +29,7 @@ export async function login({ email, password }) {
   } catch (err) {
     const message = err.response?.data?.message || err.message || "Login failed";
     console.error("Login API error:", message);
-    throw new Error(message);
+    throw new Error(message, { cause: err });
   }
 }
 
@@ -37,7 +37,7 @@ export async function logout() {
   try {
     const response = await api.post("/auth/logout");
     return response.data;
-  } catch (err) {
+  } catch {
     // Also try GET if POST fails
     try {
       const fallback = await api.get("/auth/logout");
@@ -53,7 +53,7 @@ export async function getme() {
   try {
     const response = await api.get("/auth/get-me");
     return response.data;
-  } catch (err) {
+  } catch {
     // Silently return null when user is not authenticated
     return null;
   }

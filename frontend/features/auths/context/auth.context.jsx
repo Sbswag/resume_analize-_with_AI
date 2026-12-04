@@ -1,7 +1,6 @@
-import React, { createContext, useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { getme } from "../servises/auth.api";
-
-export const AuthContext = createContext(null);
+import { AuthContext } from "./auth.context.value";
 
 export const Authprovider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -16,7 +15,7 @@ export const Authprovider = ({ children }) => {
         if (isMounted && data && data.user) {
           setUser(data.user);
         }
-      } catch (err) {
+      } catch {
         // Not logged in or token expired
       } finally {
         if (isMounted) {

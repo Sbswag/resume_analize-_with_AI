@@ -1,12 +1,12 @@
-import React, { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useInterview } from "../hooks/interview.usecontext";
-import { useauth } from "../../auths/hooks/useauth";
+import { useAuth } from "../../auths/hooks/useauth";
 import "./css/Home.css";
 
 const Home = () => {
   const navigate = useNavigate();
-  const { user, handlelogout } = useauth();
+  const { user, handlelogout } = useAuth();
   const { loading, generateReport, getReports, reports } = useInterview();
 
   const [selfDescription, setSelfDescription] = useState("");
@@ -21,7 +21,7 @@ const Home = () => {
     if (user) {
       getReports().catch(() => {});
     }
-  }, [user]);
+  }, [user, getReports]);
 
   useEffect(() => {
     if (!loading) return;

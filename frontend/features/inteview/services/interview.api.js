@@ -35,7 +35,7 @@ export async function uploadreport({ resumeFile, selfDescription, jobDescription
       err.message ||
       "Failed to generate interview report";
     console.error("Upload report API error:", msg);
-    throw new Error(msg);
+    throw new Error(msg, { cause: err });
   }
 }
 
@@ -51,13 +51,13 @@ export async function getreportById(interviewId) {
     try {
       const fallback = await api.get(`/api/report/${interviewId}`);
       return fallback.data;
-    } catch (fallbackErr) {
+    } catch {
       const msg =
         err.response?.data?.message ||
         err.message ||
         "Failed to fetch report from server";
       console.error("Get report by ID error:", msg);
-      throw new Error(msg);
+      throw new Error(msg, { cause: err });
     }
   }
 }
@@ -69,7 +69,7 @@ export async function getAllReports() {
   try {
     const response = await api.get("/reports");
     return response.data;
-  } catch (err) {
+  } catch {
     try {
       const fallback = await api.get("/api/reports");
       return fallback.data;

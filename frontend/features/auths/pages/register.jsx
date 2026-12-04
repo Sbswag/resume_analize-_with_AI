@@ -1,11 +1,11 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useauth } from "../hooks/useauth";
+import { useAuth } from "../hooks/useauth";
 import "./CSS/register.css";
 
 const Register = () => {
   const navigate = useNavigate();
-  const { loading, handleregister, error, setError } = useauth();
+  const { loading, handleregister, error, setError } = useAuth();
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

@@ -37,4 +37,18 @@ app.get("/health", (req, res) => {
     res.status(200).json({ status: "ok", uptime: process.uptime() });
 });
 
+// Error handler (including multer file size errors)
+app.use((err, req, res, _next) => {
+    if (err.code === "LIMIT_FILE_SIZE") {
+        return res.status(400).json({
+            success: false,
+            message: "File size exceeds 5MB limit"
+        });
+    }
+    return res.status(err.status || 500).json({
+        success: false,
+        message: err.message || "Internal server error"
+    });
+});
+
 module.exports = app;

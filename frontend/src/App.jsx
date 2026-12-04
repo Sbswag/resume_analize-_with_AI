@@ -1,4 +1,3 @@
-import React from "react";
 import Approutes from "../app.routes";
 import { Authprovider } from "../features/auths/context/auth.context";
 import { InterviewProvider } from "../features/inteview/inteview.context";

@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { Link, useLocation, useParams, useNavigate } from "react-router-dom";
 import { useInterview } from "../hooks/interview.usecontext";
 import "./css/Interview.css";
@@ -41,30 +41,59 @@ const Interview = () => {
   const { getReportById } = useInterview();
 
   const [activeSection, setActiveSection] = useState("technicalInterviewQuestions");
-  const [report, setReport] = useState(state?.report || state?.interviewReport || null);
-  const [loading, setLoading] = useState(!report);
-  const [fetchError, setFetchError] = useState("");
+  const routeReport = state?.report || state?.interviewReport || null;
+  const [fetchedState, setFetchedState] = useState({
+    id: null,
+    report: null,
+    error: "",
+  });
   const [expandedIndex, setExpandedIndex] = useState(0);
 
+  const matchesRouteReport = Boolean(
+    routeReport && (!interviewId || (routeReport._id || routeReport.id) === interviewId)
+  );
+  const report = matchesRouteReport
+    ? routeReport
+    : fetchedState.id === interviewId
+      ? fetchedState.report
+      : null;
+  const fetchError = fetchedState.id === interviewId ? fetchedState.error : "";
+  const loading = Boolean(
+    interviewId && !matchesRouteReport && fetchedState.id !== interviewId
+  );
+
   useEffect(() => {
-    if (!report && interviewId) {
-      setLoading(true);
-      getReportById(interviewId)
-        .then((data) => {
-          if (data) {
-            setReport(data);
-          } else {
-            setFetchError("Could not find the requested interview report.");
-          }
-        })
-        .catch((err) => {
-          setFetchError(err.message || "Failed to load report from server.");
-        })
-        .finally(() => {
-          setLoading(false);
-        });
+    if (matchesRouteReport || !interviewId) {
+      return;
     }
-  }, [interviewId]);
+
+    let cancelled = false;
+    getReportById(interviewId)
+      .then((data) => {
+        if (cancelled) return;
+        if (data) {
+          setFetchedState({ id: interviewId, report: data, error: "" });
+        } else {
+          setFetchedState({
+            id: interviewId,
+            report: null,
+            error: "Could not find the requested interview report.",
+          });
+        }
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setFetchedState({
+          id: interviewId,
+          report: null,
+          error: err.message || "Failed to load report from server.",
+        });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [interviewId, matchesRouteReport, getReportById]);
 
   const matchScore = Number(report?.matchScore ?? 75);
   const title = report?.title || "Custom Interview Preparation Kit";

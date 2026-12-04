@@ -168,11 +168,16 @@ LOGOUT CONTROLLER
 */
 async function logoutcontroller(req, res) {
     try {
-        const token = req.cookies?.token;
+        let token = req.cookies?.token;
+        if (!token && req.headers.authorization) {
+            const parts = req.headers.authorization.split(" ");
+            token = parts.length === 2 && parts[0] === "Bearer" ? parts[1] : req.headers.authorization;
+        }
         if (token) {
             await userblacklistModel.create({ token });
         }
-        res.clearCookie("token", getCookieOptions());
+        const { maxAge: _maxAge, ...clearOptions } = getCookieOptions();
+        res.clearCookie("token", clearOptions);
 
         return res.status(200).json({
             success: true,

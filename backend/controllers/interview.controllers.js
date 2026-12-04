@@ -76,13 +76,7 @@ async function reportsendController(req, res) {
         const { interviewId } = req.params;
         const userId = req.user?.id || req.user?._id;
 
-        let report = null;
-        if (userId) {
-            report = await InterviewReportModel.findOne({ _id: interviewId, user: userId });
-        }
-        if (!report) {
-            report = await InterviewReportModel.findById(interviewId);
-        }
+        const report = await InterviewReportModel.findOne({ _id: interviewId, user: userId });
 
         if (!report) {
             return res.status(404).json({
@@ -98,6 +92,12 @@ async function reportsendController(req, res) {
             interviewReport: report
         });
     } catch (error) {
+        if (error.name === "CastError") {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid interview report ID"
+            });
+        }
         console.error("Get report error:", error);
         return res.status(500).json({
             success: false,
